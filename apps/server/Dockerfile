@@ -5,6 +5,12 @@ WORKDIR /app
 # Build stage
 FROM base AS builder
 
+# `bun ci` runs the root `prepare` script, which calls `git`. The build context
+# has no .git directory, so the script exits cleanly as long as git is installed.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git && \
+    rm -rf /var/lib/apt/lists/*
+
 # Copy dependency manifests first so install is cached when only source changes
 COPY package.json bun.lock ./
 COPY --parents apps/*/package.json packages/*/package.json ./
