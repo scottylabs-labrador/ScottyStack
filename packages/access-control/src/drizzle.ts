@@ -1,4 +1,4 @@
-import { ForbiddenError, type MongoAbility } from "@casl/ability";
+import { ForbiddenError } from "@casl/ability";
 import { rulesToAST } from "@casl/ability/extra";
 import { CompoundCondition, type Condition, FieldCondition } from "@ucast/core";
 import {
@@ -21,19 +21,29 @@ import {
 } from "drizzle-orm";
 import type { PgTableWithColumns, TableConfig } from "drizzle-orm/pg-core";
 
+import { getUserAbility, type Action, type SubjectName } from "./abac.ts";
+import type { User } from "./types.ts";
+
 export function drizzleWhere<T extends TableConfig>(
-  ability: MongoAbility,
-  action: string,
-  subject: string,
+  action: Action,
+  subject: SubjectName,
+  user: User,
   table: PgTableWithColumns<T>,
 ): SQL | undefined {
+  const ability = getUserAbility(user);
   const condition = rulesToAST(ability, action, subject);
 
   if (!condition) {
-    if (ability.can(action, subject)) {
+    const allowed = subject === "Post" ? ability.can(action, "Post") : ability.can(action, "Reply");
+    if (allowed) {
       return undefined;
     }
-    ForbiddenError.from(ability).throwUnlessCan(action, subject);
+    const error = ForbiddenError.from(ability);
+    if (subject === "Post") {
+      error.throwUnlessCan(action, "Post");
+    } else {
+      error.throwUnlessCan(action, "Reply");
+    }
     throw new Error("CASL did not throw for a forbidden query");
   }
 

@@ -37,6 +37,12 @@ export default defineConfig({
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
     fileParallelism: false,
+    server: {
+      deps: {
+        // @uiw ships CSS imports that Node's ESM loader can't load
+        inline: [/@uiw\//],
+      },
+    },
     env: {
       VITE_SERVER_URL: "http://localhost:3001",
     },

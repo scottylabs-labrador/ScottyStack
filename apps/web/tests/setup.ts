@@ -1,7 +1,7 @@
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
-import { setAdminUsers, setSession } from "./msw/handlers.ts";
+import { setAdminUsers, setPosts, setSession } from "./msw/handlers.ts";
 import { server } from "./msw/server.ts";
 
 vi.mock("posthog-js/react", () => ({
@@ -27,6 +27,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   setSession(null);
+  setPosts([]);
   setAdminUsers([]);
 });
 
