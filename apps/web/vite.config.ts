@@ -27,6 +27,13 @@ export default defineConfig({
   },
   test: {
     environment: "happy-dom",
+    environmentOptions: {
+      happyDOM: {
+        settings: {
+          fetch: { disableSameOriginPolicy: true },
+        },
+      },
+    },
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
     fileParallelism: false,
