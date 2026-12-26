@@ -55,6 +55,7 @@ export default defineRailway(() => {
       AUTH_ISSUER: "https://idp.scottylabs.org/realms/labrador",
       AUTH_JWKS_URI: "https://idp.scottylabs.org/realms/labrador/protocol/openid-connect/certs",
       BETTER_AUTH_URL: "https://stack.scottylabs.org",
+      BETTER_AUTH_SECRET: preserve(), // Generate with `bunx auth secret`
       DATABASE_URL: "${{Postgres.DATABASE_URL}}",
       SENTRY_DSN: preserve(),
       SERVER_URL: "https://api.stack.scottylabs.org",
