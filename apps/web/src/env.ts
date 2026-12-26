@@ -9,9 +9,12 @@ const envSchema = z.object({
   VITE_PUBLIC_POSTHOG_KEY: z.string().optional(),
 });
 
-// Validate `process.env` against our schema
-// and return the result
-const env = envSchema.parse(import.meta.env);
+// Validate `import.meta.env` against our schema and return the result
+const parsed = envSchema.safeParse(import.meta.env);
+if (!parsed.success) {
+  throw new Error(`Invalid environment variables:\n${z.prettifyError(parsed.error)}`);
+}
+const env = parsed.data;
 
 // Export the result so we can use it in the project
 export { env };
